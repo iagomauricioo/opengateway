@@ -8,3 +8,14 @@ quarkus:
       generation: none
     log:
       sql: true
+    mapping:
+      format:
+        global: ignore
+
+asaas-api:
+  mp-rest:
+    url: https://api-sandbox.asaas.com
+
+providers:
+  asaas:
+    token: ${ASAAS_API_KEY:mock_token}
