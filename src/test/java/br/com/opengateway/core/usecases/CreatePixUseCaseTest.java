@@ -8,6 +8,9 @@ import br.com.opengateway.core.ports.PaymentRepository;
 import jakarta.enterprise.inject.Instance;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import br.com.opengateway.core.domain.vo.ClientName;
+import br.com.opengateway.core.domain.vo.CpfCnpj;
+import br.com.opengateway.core.domain.vo.PaymentAmount;
 import java.math.BigDecimal;
 import java.util.stream.Stream;
 
@@ -38,10 +41,10 @@ class CreatePixUseCaseTest {
     @Test
     void shouldCreatePixSuccessfully() {
         PixRequest request = new PixRequest(
-            BigDecimal.valueOf(100.00),
+            new PaymentAmount(BigDecimal.valueOf(100.00)),
             "Test Pix",
-            "Client Name",
-            "12345678909"
+            new ClientName("Client Name"),
+            new CpfCnpj("12345678909")
         );
 
         Payment mockPayment = new Payment();
@@ -69,10 +72,10 @@ class CreatePixUseCaseTest {
     @Test
     void shouldThrowExceptionWhenProviderNotSupported() {
         PixRequest request = new PixRequest(
-            BigDecimal.valueOf(100.00),
+            new PaymentAmount(BigDecimal.valueOf(100.00)),
             "Test Pix",
-            "Client Name",
-            "12345678909"
+            new ClientName("Client Name"),
+            new CpfCnpj("12345678909")
         );
 
         assertThrows(IllegalArgumentException.class, () -> {

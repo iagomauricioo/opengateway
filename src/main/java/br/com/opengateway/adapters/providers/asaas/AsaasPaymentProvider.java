@@ -33,13 +33,13 @@ public class AsaasPaymentProvider implements PaymentProvider {
     @Override
     public Payment createPix(PixRequest request) {
         // 1. Get or create customer in Asaas
-        String customerId = getOrCreateCustomer(request.clientName(), request.clientCpfCnpj());
+        String customerId = getOrCreateCustomer(request.clientName().getValue(), request.clientCpfCnpj().getValue());
 
         // 2. Create payment in Asaas
         AsaasPaymentRequest paymentRequest = new AsaasPaymentRequest(
             customerId,
             "PIX",
-            request.amount(),
+            request.amount().getValue(),
             LocalDate.now().toString(), // PIX needs a due date, using today
             request.description()
         );

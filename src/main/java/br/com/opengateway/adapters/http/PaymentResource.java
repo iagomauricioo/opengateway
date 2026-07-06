@@ -1,14 +1,16 @@
 package br.com.opengateway.adapters.http;
 
+import br.com.opengateway.adapters.http.dto.*;
 import br.com.opengateway.core.domain.Payment;
 import br.com.opengateway.core.domain.PixRequest;
+import br.com.opengateway.core.domain.vo.ClientName;
+import br.com.opengateway.core.domain.vo.CpfCnpj;
+import br.com.opengateway.core.domain.vo.PaymentAmount;
 import br.com.opengateway.core.usecases.CreatePixUseCase;
 import br.com.opengateway.core.usecases.GetPaymentUseCase;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
-import java.math.BigDecimal;
-import java.time.LocalDateTime;
 import java.util.UUID;
 
 @Path("/v1/payments")
@@ -32,27 +34,14 @@ public class PaymentResource {
                     .entity(new ErrorResponse("O campo 'provider' e obrigatorio."))
                     .build();
         }
-        if (request.amount() == null || request.amount().compareTo(BigDecimal.ZERO) <= 0) {
-            return Response.status(Response.Status.BAD_REQUEST)
-                    .entity(new ErrorResponse("O campo 'amount' deve ser maior que zero."))
-                    .build();
-        }
-        if (request.clientName() == null || request.clientName().isBlank()) {
-            return Response.status(Response.Status.BAD_REQUEST)
-                    .entity(new ErrorResponse("O campo 'clientName' e obrigatorio."))
-                    .build();
-        }
-        if (request.clientCpfCnpj() == null || request.clientCpfCnpj().isBlank()) {
-            return Response.status(Response.Status.BAD_REQUEST)
-                    .entity(new ErrorResponse("O campo 'clientCpfCnpj' e obrigatorio."))
-                    .build();
-        }
 
+        // Value Objects perform self-validation. If any fails, DomainValidationException
+        // is caught by DomainValidationExceptionMapper.
         PixRequest domainRequest = new PixRequest(
-            request.amount(),
+            new PaymentAmount(request.amount()),
             request.description(),
-            request.clientName(),
-            request.clientCpfCnpj()
+            new ClientName(request.clientName()),
+            new CpfCnpj(request.clientCpfCnpj())
         );
 
         try {
@@ -76,42 +65,4 @@ public class PaymentResource {
                         .entity(new ErrorResponse("Pagamento nao encontrado com o ID fornecido."))
                         .build());
     }
-
-    public record CreatePaymentHttpRequest(
-        String provider,
-        BigDecimal amount,
-        String description,
-        String clientName,
-        String clientCpfCnpj
-    ) {}
-
-    public record PaymentResponse(
-        UUID id,
-        String provider,
-        String status,
-        BigDecimal amount,
-        String description,
-        String externalId,
-        String qrCodeImage,
-        String qrCodeText,
-        LocalDateTime createdAt,
-        LocalDateTime updatedAt
-    ) {
-        public static PaymentResponse fromDomain(Payment payment) {
-            return new PaymentResponse(
-                payment.getId(),
-                payment.getProvider(),
-                payment.getStatus().name(),
-                payment.getAmount(),
-                payment.getDescription(),
-                payment.getExternalId(),
-                payment.getQrCodeImage(),
-                payment.getQrCodeText(),
-                payment.getCreatedAt(),
-                payment.getUpdatedAt()
-            );
-        }
-    }
-
-    public record ErrorResponse(String message) {}
 }

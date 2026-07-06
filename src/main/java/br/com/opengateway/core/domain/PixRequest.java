@@ -1,10 +1,12 @@
 package br.com.opengateway.core.domain;
 
-import java.math.BigDecimal;
+import br.com.opengateway.core.domain.vo.ClientName;
+import br.com.opengateway.core.domain.vo.CpfCnpj;
+import br.com.opengateway.core.domain.vo.PaymentAmount;
 
 public record PixRequest(
-    BigDecimal amount,
+    PaymentAmount amount,
     String description,
-    String clientName,
-    String clientCpfCnpj
+    ClientName clientName,
+    CpfCnpj clientCpfCnpj
 ) {}
