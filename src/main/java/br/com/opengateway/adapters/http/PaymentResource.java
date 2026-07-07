@@ -3,9 +3,6 @@ package br.com.opengateway.adapters.http;
 import br.com.opengateway.adapters.http.dto.*;
 import br.com.opengateway.core.domain.Payment;
 import br.com.opengateway.core.domain.PixRequest;
-import br.com.opengateway.core.domain.vo.ClientName;
-import br.com.opengateway.core.domain.vo.CpfCnpj;
-import br.com.opengateway.core.domain.vo.PaymentAmount;
 import br.com.opengateway.core.usecases.CreatePixUseCase;
 import br.com.opengateway.core.usecases.GetPaymentUseCase;
 import jakarta.ws.rs.*;
@@ -29,14 +26,7 @@ public class PaymentResource {
     @POST
     @Path("/pix")
     public Response createPix(CreatePaymentHttpRequest request) {
-        // Value Objects perform self-validation. If any fails, DomainValidationException
-        // or IllegalArgumentException is caught globally by GlobalExceptionHandler.
-        PixRequest domainRequest = new PixRequest(
-            new PaymentAmount(request.amount()),
-            request.description(),
-            new ClientName(request.clientName()),
-            new CpfCnpj(request.clientCpfCnpj())
-        );
+        PixRequest domainRequest = request.toDomain();
 
         Payment payment = createPixUseCase.execute(request.provider(), domainRequest);
         return Response.status(Response.Status.CREATED)
