@@ -40,8 +40,12 @@ public class PagBankPaymentProvider implements PaymentProvider {
                 .multiply(BigDecimal.valueOf(100))
                 .longValue();
 
+        String cleanName = request.clientName().getValue().toLowerCase().replaceAll("[^a-z0-9]", "");
+        String dummyEmail = cleanName.isEmpty() ? "cliente@opengateway.com.br" : cleanName + "@opengateway.com.br";
+
         PagBankCustomer customer = new PagBankCustomer(
                 request.clientName().getValue(),
+                dummyEmail,
                 request.clientCpfCnpj().getValue()
         );
 

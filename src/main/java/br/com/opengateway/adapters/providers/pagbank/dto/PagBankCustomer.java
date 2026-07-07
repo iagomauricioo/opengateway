@@ -4,5 +4,6 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 
 public record PagBankCustomer(
     String name,
+    String email,
     @JsonProperty("tax_id") String taxId
 ) {}
