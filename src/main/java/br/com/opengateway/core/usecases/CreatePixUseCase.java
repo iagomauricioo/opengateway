@@ -24,7 +24,7 @@ public class CreatePixUseCase {
         PaymentProvider provider = providers.stream()
                 .filter(p -> p.getProviderName().equalsIgnoreCase(providerName))
                 .findFirst()
-                .orElseThrow(() -> new IllegalArgumentException("Provider nao suportado: " + providerName));
+                .orElseThrow(() -> new IllegalArgumentException("Unsupported provider: " + providerName));
 
         Payment payment = provider.createPix(request);
         payment.setId(UUID.randomUUID());

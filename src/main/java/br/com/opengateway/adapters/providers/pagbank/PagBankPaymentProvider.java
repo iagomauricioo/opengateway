@@ -42,7 +42,7 @@ public class PagBankPaymentProvider implements PaymentProvider {
 
         String email = (request.clientEmail() != null) ? request.clientEmail().getValue() : null;
         if (email == null || email.isBlank()) {
-            throw new IllegalArgumentException("O e-mail do cliente (clientEmail) é obrigatório para o provedor pagbank");
+            throw new IllegalArgumentException("Client email (clientEmail) is required for PagBank provider");
         }
 
         PagBankCustomer customer = new PagBankCustomer(
@@ -65,7 +65,7 @@ public class PagBankPaymentProvider implements PaymentProvider {
         PagBankOrderResponse orderResponse = client.createOrder("Bearer " + apiToken, orderRequest);
 
         if (orderResponse.qrCodes() == null || orderResponse.qrCodes().isEmpty()) {
-            throw new RuntimeException("Erro ao criar pagamento no PagBank: lista de qr_codes vazia na resposta.");
+            throw new RuntimeException("Error creating payment on PagBank: qr_codes list is empty in the response.");
         }
 
         PagBankQrCodeResponse qrCode = orderResponse.qrCodes().get(0);
@@ -94,6 +94,6 @@ public class PagBankPaymentProvider implements PaymentProvider {
 
     @Override
     public Payment getPayment(String externalId) {
-        throw new UnsupportedOperationException("Consulta de pagamento por ID externo nao suportada ainda no provedor PagBank.");
+        throw new UnsupportedOperationException("Querying payment by external ID is not supported yet for PagBank provider.");
     }
 }

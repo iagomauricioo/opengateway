@@ -40,7 +40,7 @@ public class PaymentResource {
     @Path("/{id}")
     public Response getPayment(@PathParam("id") UUID id) {
         Payment payment = getPaymentUseCase.execute(id)
-                .orElseThrow(() -> new PaymentNotFoundException("Pagamento nao encontrado com o ID fornecido: " + id));
+                .orElseThrow(() -> new PaymentNotFoundException("Payment not found with the provided ID: " + id));
         return Response.ok(ApiResponse.success(PaymentResponse.fromDomain(payment))).build();
     }
 }

@@ -98,7 +98,7 @@ class PaymentResourceTest {
         .then()
             .statusCode(400)
             .body("success", is(false))
-            .body("error", is("Provider nao suportado: invalid"))
+            .body("error", is("Unsupported provider: invalid"))
             .body("data", nullValue());
     }
 
@@ -205,7 +205,7 @@ class PaymentResourceTest {
         .then()
             .statusCode(400)
             .body("success", is(false))
-            .body("error", containsString("O e-mail do cliente (clientEmail) é obrigatório para o provedor pagbank"))
+            .body("error", containsString("Client email (clientEmail) is required for PagBank provider"))
             .body("data", nullValue());
     }
 }

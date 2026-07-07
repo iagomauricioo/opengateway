@@ -43,11 +43,11 @@ public class GlobalExceptionHandler {
         try {
             String errorResponse = ex.getResponse().readEntity(String.class);
             return Response.status(ex.getResponse().getStatus())
-                    .entity(ApiResponse.failure("Erro da API do Provedor: " + errorResponse))
+                    .entity(ApiResponse.failure("Provider API error: " + errorResponse))
                     .build();
         } catch (Exception e) {
             return Response.status(ex.getResponse().getStatus())
-                    .entity(ApiResponse.failure("Erro na comunicacao com o provedor: " + ex.getMessage()))
+                    .entity(ApiResponse.failure("Provider communication error: " + ex.getMessage()))
                     .build();
         }
     }

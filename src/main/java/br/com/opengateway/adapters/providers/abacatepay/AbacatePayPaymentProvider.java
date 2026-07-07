@@ -49,7 +49,7 @@ public class AbacatePayPaymentProvider implements PaymentProvider {
         AbacatePayPixResponse apiResponse = client.createPix("Bearer " + apiToken, apiRequest);
 
         if (apiResponse.error() != null) {
-            throw new RuntimeException("Erro ao criar pagamento no Abacate Pay: " + apiResponse.error());
+            throw new RuntimeException("Error creating payment on Abacate Pay: " + apiResponse.error());
         }
 
         AbacatePayPixData data = apiResponse.data();
@@ -69,6 +69,6 @@ public class AbacatePayPaymentProvider implements PaymentProvider {
 
     @Override
     public Payment getPayment(String externalId) {
-        throw new UnsupportedOperationException("Abacate Pay nao suporta consulta direta por ID externo de pixQrCode.");
+        throw new UnsupportedOperationException("Abacate Pay does not support direct query by external ID for pixQrCode.");
     }
 }
