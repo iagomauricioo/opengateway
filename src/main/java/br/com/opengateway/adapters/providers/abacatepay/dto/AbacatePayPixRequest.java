@@ -3,20 +3,24 @@ package br.com.opengateway.adapters.providers.abacatepay.dto;
 import java.util.Map;
 
 public record AbacatePayPixRequest(
-    long amount,
-    long expiresIn,
-    String description,
-    Map<String, String> metadata
+    String method,
+    AbacatePayPixRequestData data
 ) {
     public static Builder builder() {
         return new Builder();
     }
 
     public static class Builder {
+        private String method = "PIX";
         private long amount;
-        private long expiresIn = 3600; // 1 hour default
+        private long expiresIn = 3600;
         private String description;
         private Map<String, String> metadata;
+
+        public Builder method(String method) {
+            this.method = method;
+            return this;
+        }
 
         public Builder amount(long amount) {
             this.amount = amount;
@@ -39,7 +43,10 @@ public record AbacatePayPixRequest(
         }
 
         public AbacatePayPixRequest build() {
-            return new AbacatePayPixRequest(amount, expiresIn, description, metadata);
+            return new AbacatePayPixRequest(
+                method,
+                new AbacatePayPixRequestData(amount, expiresIn, description, metadata)
+            );
         }
     }
 }

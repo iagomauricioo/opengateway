@@ -48,7 +48,7 @@ public class AbacatePayPaymentProvider implements PaymentProvider {
 
         AbacatePayPixResponse apiResponse = client.createPix("Bearer " + apiToken, apiRequest);
 
-        if (!apiResponse.success()) {
+        if (apiResponse.error() != null) {
             throw new RuntimeException("Erro ao criar pagamento no Abacate Pay: " + apiResponse.error());
         }
 
