@@ -8,6 +8,7 @@ import br.com.opengateway.core.usecases.GetPaymentUseCase;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
+import br.com.opengateway.core.exceptions.PaymentNotFoundException;
 import java.util.UUID;
 
 @Path("/v1/payments")
@@ -38,10 +39,8 @@ public class PaymentResource {
     @GET
     @Path("/{id}")
     public Response getPayment(@PathParam("id") UUID id) {
-        return getPaymentUseCase.execute(id)
-                .map(payment -> Response.ok(PaymentResponse.fromDomain(payment)).build())
-                .orElseGet(() -> Response.status(Response.Status.NOT_FOUND)
-                        .entity(new ErrorResponse("Pagamento nao encontrado com o ID fornecido."))
-                        .build());
+        Payment payment = getPaymentUseCase.execute(id)
+                .orElseThrow(() -> new PaymentNotFoundException("Pagamento nao encontrado com o ID fornecido: " + id));
+        return Response.ok(PaymentResponse.fromDomain(payment)).build();
     }
 }
