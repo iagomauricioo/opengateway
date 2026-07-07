@@ -29,14 +29,8 @@ public class PaymentResource {
     @POST
     @Path("/pix")
     public Response createPix(CreatePaymentHttpRequest request) {
-        if (request.provider() == null || request.provider().isBlank()) {
-            return Response.status(Response.Status.BAD_REQUEST)
-                    .entity(new ErrorResponse("O campo 'provider' e obrigatorio."))
-                    .build();
-        }
-
         // Value Objects perform self-validation. If any fails, DomainValidationException
-        // is caught by DomainValidationExceptionMapper.
+        // or IllegalArgumentException is caught globally by GlobalExceptionHandler.
         PixRequest domainRequest = new PixRequest(
             new PaymentAmount(request.amount()),
             request.description(),
@@ -44,16 +38,10 @@ public class PaymentResource {
             new CpfCnpj(request.clientCpfCnpj())
         );
 
-        try {
-            Payment payment = createPixUseCase.execute(request.provider(), domainRequest);
-            return Response.status(Response.Status.CREATED)
-                    .entity(PaymentResponse.fromDomain(payment))
-                    .build();
-        } catch (IllegalArgumentException e) {
-            return Response.status(Response.Status.BAD_REQUEST)
-                    .entity(new ErrorResponse(e.getMessage()))
-                    .build();
-        }
+        Payment payment = createPixUseCase.execute(request.provider(), domainRequest);
+        return Response.status(Response.Status.CREATED)
+                .entity(PaymentResponse.fromDomain(payment))
+                .build();
     }
 
     @GET
