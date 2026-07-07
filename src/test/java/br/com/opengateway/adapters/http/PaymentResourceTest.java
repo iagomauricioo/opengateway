@@ -55,14 +55,16 @@ class PaymentResourceTest {
             .post("/v1/payments/pix")
         .then()
             .statusCode(201)
-            .body("id", notNullValue())
-            .body("provider", is("asaas"))
-            .body("status", is("PENDING"))
-            .body("amount", is(150.0F))
-            .body("description", is("Pedido #123"))
-            .body("externalId", is("pay_123"))
-            .body("qrCodeImage", is("base64_image_data"))
-            .body("qrCodeText", is("payload_copia_e_cola"));
+            .body("success", is(true))
+            .body("error", nullValue())
+            .body("data.id", notNullValue())
+            .body("data.provider", is("asaas"))
+            .body("data.status", is("PENDING"))
+            .body("data.amount", is(150.0F))
+            .body("data.description", is("Pedido #123"))
+            .body("data.externalId", is("pay_123"))
+            .body("data.qrCodeImage", is("base64_image_data"))
+            .body("data.qrCodeText", is("payload_copia_e_cola"));
     }
 
     @Test
@@ -82,6 +84,8 @@ class PaymentResourceTest {
             .post("/v1/payments/pix")
         .then()
             .statusCode(400)
-            .body("message", is("Provider nao suportado: invalid"));
+            .body("success", is(false))
+            .body("error", is("Provider nao suportado: invalid"))
+            .body("data", nullValue());
     }
 }

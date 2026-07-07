@@ -32,7 +32,7 @@ public class PaymentResource {
         Payment payment = createPixUseCase.execute(request.provider(), domainRequest);
 
         return Response.status(Response.Status.CREATED)
-                .entity(PaymentResponse.fromDomain(payment))
+                .entity(ApiResponse.success(PaymentResponse.fromDomain(payment)))
                 .build();
     }
 
@@ -41,6 +41,6 @@ public class PaymentResource {
     public Response getPayment(@PathParam("id") UUID id) {
         Payment payment = getPaymentUseCase.execute(id)
                 .orElseThrow(() -> new PaymentNotFoundException("Pagamento nao encontrado com o ID fornecido: " + id));
-        return Response.ok(PaymentResponse.fromDomain(payment)).build();
+        return Response.ok(ApiResponse.success(PaymentResponse.fromDomain(payment))).build();
     }
 }
