@@ -40,22 +40,22 @@ public class AsaasPaymentProvider implements PaymentProvider {
             .dueDate(LocalDate.now().toString())
             .description(request.description())
             .build();
+
         AsaasPaymentResponse paymentResponse = client.createPayment(apiToken, paymentRequest);
 
-        // 3. Retrieve PIX QR Code details
         AsaasPixQrCodeResponse qrCodeResponse = client.getPixQrCode(apiToken, paymentResponse.id());
 
-        // 4. Map to canonical domain object
-        Payment payment = new Payment();
-        payment.setProvider("asaas");
-        payment.setStatus(mapStatus(paymentResponse.status()));
-        payment.setAmount(paymentResponse.value());
-        payment.setDescription(request.description());
-        payment.setExternalId(paymentResponse.id());
-        payment.setQrCodeImage(qrCodeResponse.encodedImage());
-        payment.setQrCodeText(qrCodeResponse.payload());
-        payment.setCreatedAt(LocalDateTime.now());
-        payment.setUpdatedAt(LocalDateTime.now());
+        Payment payment = Payment.builder()
+            .provider("asaas")
+            .status(mapStatus(paymentResponse.status()))
+            .amount(paymentResponse.value())
+            .description(request.description())
+            .externalId(paymentResponse.id())
+            .qrCodeImage(qrCodeResponse.encodedImage())
+            .qrCodeText(qrCodeResponse.payload())
+            .createdAt(LocalDateTime.now())
+            .updatedAt(LocalDateTime.now())
+            .build();
 
         return payment;
     }
@@ -64,12 +64,13 @@ public class AsaasPaymentProvider implements PaymentProvider {
     public Payment getPayment(String externalId) {
         AsaasPaymentResponse response = client.getPayment(apiToken, externalId);
         
-        Payment payment = new Payment();
-        payment.setProvider("asaas");
-        payment.setExternalId(response.id());
-        payment.setStatus(mapStatus(response.status()));
-        payment.setAmount(response.value());
-        payment.setUpdatedAt(LocalDateTime.now());
+        Payment payment = Payment.builder()
+            .provider("asaas")
+            .externalId(response.id())
+            .status(mapStatus(response.status()))
+            .amount(response.value())
+            .updatedAt(LocalDateTime.now())
+            .build();
         
         return payment;
     }
