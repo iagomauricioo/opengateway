@@ -13,7 +13,7 @@ public record CreatePaymentHttpRequest(
     String clientName,
     String clientCpfCnpj
 ) {
-    public PixRequest toDomain() {
+    public PixRequest toPixRequest() {
         return new PixRequest(
             new PaymentAmount(amount),
             description,

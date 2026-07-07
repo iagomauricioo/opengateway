@@ -26,9 +26,10 @@ public class PaymentResource {
     @POST
     @Path("/pix")
     public Response createPix(CreatePaymentHttpRequest request) {
-        PixRequest domainRequest = request.toDomain();
+        PixRequest domainRequest = request.toPixRequest();
 
         Payment payment = createPixUseCase.execute(request.provider(), domainRequest);
+
         return Response.status(Response.Status.CREATED)
                 .entity(PaymentResponse.fromDomain(payment))
                 .build();
