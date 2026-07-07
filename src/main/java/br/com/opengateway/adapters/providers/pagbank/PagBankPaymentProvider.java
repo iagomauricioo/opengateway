@@ -40,13 +40,9 @@ public class PagBankPaymentProvider implements PaymentProvider {
                 .multiply(BigDecimal.valueOf(100))
                 .longValue();
 
-        String email = (request.clientEmail() != null && request.clientEmail().getValue() != null)
-                ? request.clientEmail().getValue()
-                : null;
-
-        if (email == null) {
-            String cleanName = request.clientName().getValue().toLowerCase().replaceAll("[^a-z0-9]", "");
-            email = cleanName.isEmpty() ? "cliente@opengateway.com.br" : cleanName + "@opengateway.com.br";
+        String email = (request.clientEmail() != null) ? request.clientEmail().getValue() : null;
+        if (email == null || email.isBlank()) {
+            throw new IllegalArgumentException("O e-mail do cliente (clientEmail) é obrigatório para o provedor pagbank");
         }
 
         PagBankCustomer customer = new PagBankCustomer(

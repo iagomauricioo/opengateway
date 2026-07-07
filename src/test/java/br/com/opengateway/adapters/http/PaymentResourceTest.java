@@ -167,7 +167,8 @@ class PaymentResourceTest {
                   "amount": 150.00,
                   "description": "Pedido PagBank #123",
                   "clientName": "Client Name",
-                  "clientCpfCnpj": "12345678909"
+                  "clientCpfCnpj": "12345678909",
+                  "clientEmail": "client@example.com"
                 }
                 """)
         .when()
@@ -184,5 +185,27 @@ class PaymentResourceTest {
             .body("data.externalId", is("ORDE_123"))
             .body("data.qrCodeImage", is("https://sandbox.api.pagseguro.com/qr-codes/QRCO_123/png"))
             .body("data.qrCodeText", is("payload_copia_e_cola_pagbank"));
+    }
+
+    @Test
+    void shouldReturnBadRequestWhenPagBankEmailIsMissing() {
+        given()
+            .contentType(ContentType.JSON)
+            .body("""
+                {
+                  "provider": "pagbank",
+                  "amount": 150.00,
+                  "description": "Pedido PagBank #123",
+                  "clientName": "Client Name",
+                  "clientCpfCnpj": "12345678909"
+                }
+                """)
+        .when()
+            .post("/v1/payments/pix")
+        .then()
+            .statusCode(400)
+            .body("success", is(false))
+            .body("error", containsString("O e-mail do cliente (clientEmail) é obrigatório para o provedor pagbank"))
+            .body("data", nullValue());
     }
 }
