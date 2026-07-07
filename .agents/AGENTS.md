@@ -32,3 +32,9 @@ Este documento serve como diretriz ("steering") para orientar o desenvolvimento 
 
 ### E. Conversão DTO -> Domain (toDomain)
 * DTOs HTTP de entrada devem conter métodos de mapeamento (como `toDomain()`) que instanciam os Value Objects e constroem os records do Core, limpando a lógica do Controller.
+
+### F. Testes de Arquitetura (ArchUnit)
+* Regras e restrições arquiteturais (como o desacoplamento do Core em relação a pacotes de infraestrutura/adapters) devem ser validadas e mantidas estritamente por meio de testes automatizados com ArchUnit (ex: `ArchitectureTest.java`).
+
+### G. Envelope de Resposta Padronizado (ApiResponse)
+* Toda resposta da API HTTP (tanto para rotas de sucesso quanto para capturas de exceções no Exception Handler) deve ser envelopada utilizando o objeto genérico `ApiResponse<T>`. Isso garante que o cliente receba sempre uma estrutura consistente com os atributos `data`, `success` e `error`.
