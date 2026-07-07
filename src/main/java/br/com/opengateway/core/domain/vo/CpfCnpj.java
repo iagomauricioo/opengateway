@@ -1,11 +1,13 @@
 package br.com.opengateway.core.domain.vo;
 
+import br.com.opengateway.core.exceptions.DomainValidationException;
+
 public class CpfCnpj {
     private final String value;
 
     public CpfCnpj(String value) {
         if (!validate(value)) {
-            throw new IllegalArgumentException("Invalid CPF/CNPJ");
+            throw new DomainValidationException("Invalid CPF/CNPJ");
         }
         this.value = value;
     }
