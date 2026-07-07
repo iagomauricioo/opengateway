@@ -2,6 +2,7 @@ package br.com.opengateway.adapters.repository.postgres;
 
 import br.com.opengateway.core.domain.Payment;
 import br.com.opengateway.core.domain.PaymentStatus;
+import br.com.opengateway.core.domain.vo.PixPayload;
 import jakarta.persistence.*;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
@@ -32,11 +33,11 @@ public class PaymentEntity {
     @Column(name = "external_id", unique = true)
     private String externalId;
 
-    @Column(name = "qr_code_image")
-    private String qrCodeImage;
+    @Column(name = "pix_payload")
+    private String pixPayload;
 
-    @Column(name = "qr_code_text")
-    private String qrCodeText;
+    @Column(name = "pix_image_base64")
+    private String pixImageBase64;
 
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(name = "provider_metadata")
@@ -58,14 +59,18 @@ public class PaymentEntity {
         entity.setAmount(payment.getAmount());
         entity.setDescription(payment.getDescription());
         entity.setExternalId(payment.getExternalId());
-        entity.setQrCodeImage(payment.getQrCodeImage());
-        entity.setQrCodeText(payment.getQrCodeText());
+        entity.setPixPayload(payment.getPixPayload() != null ? payment.getPixPayload().getValue() : null);
+        entity.setPixImageBase64(payment.getPixImageBase64());
         entity.setCreatedAt(payment.getCreatedAt() != null ? payment.getCreatedAt() : LocalDateTime.now());
         entity.setUpdatedAt(payment.getUpdatedAt() != null ? payment.getUpdatedAt() : LocalDateTime.now());
         return entity;
     }
 
     public Payment toDomain() {
+        PixPayload payload = (this.pixPayload != null && !this.pixPayload.isBlank())
+                ? new PixPayload(this.pixPayload)
+                : null;
+
         return new Payment(
             this.id,
             this.provider,
@@ -73,8 +78,8 @@ public class PaymentEntity {
             this.amount,
             this.description,
             this.externalId,
-            this.qrCodeImage,
-            this.qrCodeText,
+            payload,
+            this.pixImageBase64,
             this.createdAt,
             this.updatedAt
         );
@@ -140,20 +145,20 @@ public class PaymentEntity {
         this.externalId = externalId;
     }
 
-    public String getQrCodeImage() {
-        return qrCodeImage;
+    public String getPixPayload() {
+        return pixPayload;
     }
 
-    public void setQrCodeImage(String qrCodeImage) {
-        this.qrCodeImage = qrCodeImage;
+    public void setPixPayload(String pixPayload) {
+        this.pixPayload = pixPayload;
     }
 
-    public String getQrCodeText() {
-        return qrCodeText;
+    public String getPixImageBase64() {
+        return pixImageBase64;
     }
 
-    public void setQrCodeText(String qrCodeText) {
-        this.qrCodeText = qrCodeText;
+    public void setPixImageBase64(String pixImageBase64) {
+        this.pixImageBase64 = pixImageBase64;
     }
 
     public Map<String, Object> getProviderMetadata() {

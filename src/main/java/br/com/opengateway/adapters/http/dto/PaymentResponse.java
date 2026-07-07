@@ -12,8 +12,8 @@ public record PaymentResponse(
     BigDecimal amount,
     String description,
     String externalId,
-    String qrCodeImage,
-    String qrCodeText,
+    String pixPayload,
+    String pixImageBase64,
     LocalDateTime createdAt,
     LocalDateTime updatedAt
 ) {
@@ -25,8 +25,8 @@ public record PaymentResponse(
             payment.getAmount(),
             payment.getDescription(),
             payment.getExternalId(),
-            payment.getQrCodeImage(),
-            payment.getQrCodeText(),
+            payment.getPixPayload() != null ? payment.getPixPayload().getValue() : null,
+            payment.getPixImageBase64(),
             payment.getCreatedAt(),
             payment.getUpdatedAt()
         );

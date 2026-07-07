@@ -4,9 +4,10 @@ import br.com.opengateway.core.domain.Payment;
 import br.com.opengateway.core.domain.PixRequest;
 import br.com.opengateway.core.ports.PaymentProvider;
 import br.com.opengateway.core.ports.PaymentRepository;
+import br.com.opengateway.core.ports.QrCodeGenerator;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.inject.Instance;
-import jakarta.inject.Inject;
+
 import java.util.UUID;
 
 @ApplicationScoped
@@ -14,10 +15,12 @@ public class CreatePixUseCase {
 
     private final PaymentRepository repository;
     private final Instance<PaymentProvider> providers;
+    private final QrCodeGenerator qrCodeGenerator;
 
-    public CreatePixUseCase(PaymentRepository repository, Instance<PaymentProvider> providers) {
+    public CreatePixUseCase(PaymentRepository repository, Instance<PaymentProvider> providers, QrCodeGenerator qrCodeGenerator) {
         this.repository = repository;
         this.providers = providers;
+        this.qrCodeGenerator = qrCodeGenerator;
     }
 
     public Payment execute(String providerName, PixRequest request) {
@@ -28,7 +31,10 @@ public class CreatePixUseCase {
 
         Payment payment = provider.createPix(request);
         payment.setId(UUID.randomUUID());
-        
+
+        String imageBase64 = qrCodeGenerator.generateBase64(payment.getPixPayload().getValue());
+        payment.setPixImageBase64(imageBase64);
+
         return repository.save(payment);
     }
 }

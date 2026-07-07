@@ -1,5 +1,7 @@
 package br.com.opengateway.core.domain;
 
+import br.com.opengateway.core.domain.vo.PixPayload;
+
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.UUID;
@@ -11,23 +13,23 @@ public class Payment {
     private BigDecimal amount;
     private String description;
     private String externalId;
-    private String qrCodeImage;
-    private String qrCodeText;
+    private PixPayload pixPayload;
+    private String pixImageBase64;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 
     public Payment() {}
 
     public Payment(UUID id, String provider, PaymentStatus status, BigDecimal amount, String description,
-                   String externalId, String qrCodeImage, String qrCodeText, LocalDateTime createdAt, LocalDateTime updatedAt) {
+                   String externalId, PixPayload pixPayload, String pixImageBase64, LocalDateTime createdAt, LocalDateTime updatedAt) {
         this.id = id;
         this.provider = provider;
         this.status = status;
         this.amount = amount;
         this.description = description;
         this.externalId = externalId;
-        this.qrCodeImage = qrCodeImage;
-        this.qrCodeText = qrCodeText;
+        this.pixPayload = pixPayload;
+        this.pixImageBase64 = pixImageBase64;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
     }
@@ -84,20 +86,20 @@ public class Payment {
         this.externalId = externalId;
     }
 
-    public String getQrCodeImage() {
-        return qrCodeImage;
+    public PixPayload getPixPayload() {
+        return pixPayload;
     }
 
-    public void setQrCodeImage(String qrCodeImage) {
-        this.qrCodeImage = qrCodeImage;
+    public void setPixPayload(PixPayload pixPayload) {
+        this.pixPayload = pixPayload;
     }
 
-    public String getQrCodeText() {
-        return qrCodeText;
+    public String getPixImageBase64() {
+        return pixImageBase64;
     }
 
-    public void setQrCodeText(String qrCodeText) {
-        this.qrCodeText = qrCodeText;
+    public void setPixImageBase64(String pixImageBase64) {
+        this.pixImageBase64 = pixImageBase64;
     }
 
     public LocalDateTime getCreatedAt() {
@@ -133,8 +135,8 @@ public class Payment {
         private BigDecimal amount;
         private String description;
         private String externalId;
-        private String qrCodeImage;
-        private String qrCodeText;
+        private PixPayload pixPayload;
+        private String pixImageBase64;
         private LocalDateTime createdAt;
         private LocalDateTime updatedAt;
 
@@ -168,13 +170,13 @@ public class Payment {
             return this;
         }
 
-        public Builder qrCodeImage(String qrCodeImage) {
-            this.qrCodeImage = qrCodeImage;
+        public Builder pixPayload(PixPayload pixPayload) {
+            this.pixPayload = pixPayload;
             return this;
         }
 
-        public Builder qrCodeText(String qrCodeText) {
-            this.qrCodeText = qrCodeText;
+        public Builder pixImageBase64(String pixImageBase64) {
+            this.pixImageBase64 = pixImageBase64;
             return this;
         }
 
@@ -189,7 +191,7 @@ public class Payment {
         }
 
         public Payment build() {
-            return new Payment(id, provider, status, amount, description, externalId, qrCodeImage, qrCodeText, createdAt, updatedAt);
+            return new Payment(id, provider, status, amount, description, externalId, pixPayload, pixImageBase64, createdAt, updatedAt);
         }
     }
 }

@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OpenGateway</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</head>
+<body class="bg-gray-950 text-gray-100 min-h-screen">
+
+<div x-data="app()" class="max-w-4xl mx-auto px-4 py-8">
+
+    <!-- Header -->
+    <header class="mb-8">
+        <h1 class="text-2xl font-bold text-white">OpenGateway</h1>
+        <p class="text-gray-400 text-sm mt-1">Painel de administração</p>
+    </header>
+
+    <!-- Tabs -->
+    <nav class="flex gap-4 border-b border-gray-800 mb-6">
+        <button @click="tab = 'playground'" 
+                :class="tab === 'playground' ? 'border-indigo-500 text-white' : 'border-transparent text-gray-400 hover:text-gray-200'"
+                class="pb-2 border-b-2 text-sm font-medium transition-colors">
+            Playground
+        </button>
+        <button @click="tab = 'settings'" 
+                :class="tab === 'settings' ? 'border-indigo-500 text-white' : 'border-transparent text-gray-400 hover:text-gray-200'"
+                class="pb-2 border-b-2 text-sm font-medium transition-colors">
+            Configurações
+        </button>
+    </nav>
+
+    <!-- Playground Tab -->
+    <section x-show="tab === 'playground'" x-cloak>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+            <!-- Request -->
+            <div>
+                <div class="flex items-center justify-between mb-3">
+                    <h2 class="text-sm font-semibold text-gray-300">Request</h2>
+                    <div class="flex bg-gray-900 border border-gray-700 rounded overflow-hidden">
+                        <button @click="viewMode = 'form'; $nextTick(() => lucide.createIcons())"
+                                :class="viewMode === 'form' ? 'bg-gray-700 text-white' : 'text-gray-400 hover:text-gray-200'"
+                                class="px-2.5 py-1 text-xs flex items-center gap-1 transition-colors">
+                            <i data-lucide="text-cursor-input" class="w-3.5 h-3.5"></i> Form
+                        </button>
+                        <button @click="syncJsonFromForm(); viewMode = 'json'; $nextTick(() => lucide.createIcons())"
+                                :class="viewMode === 'json' ? 'bg-gray-700 text-white' : 'text-gray-400 hover:text-gray-200'"
+                                class="px-2.5 py-1 text-xs flex items-center gap-1 transition-colors">
+                            <i data-lucide="braces" class="w-3.5 h-3.5"></i> JSON
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Provider (always visible) -->
+                <label class="block text-xs text-gray-400 mb-1">Provider</label>
+                <select x-model="formFields.provider" @change="fillTemplate()"
+                        class="w-full bg-gray-900 border border-gray-700 rounded px-3 py-2 text-sm mb-3 focus:outline-none focus:border-indigo-500">
+                    <option value="asaas">Asaas</option>
+                    <option value="pagbank">PagBank</option>
+                    <option value="abacatepay">AbacatePay</option>
+                </select>
+
+                <!-- Form View -->
+                <div x-show="viewMode === 'form'" class="space-y-2">
+                    <div>
+                        <label class="block text-xs text-gray-400 mb-1">Valor (R$)</label>
+                        <input type="number" step="0.01" x-model.number="formFields.amount"
+                               class="w-full bg-gray-900 border border-gray-700 rounded px-3 py-1.5 text-sm focus:outline-none focus:border-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-gray-400 mb-1">Descrição</label>
+                        <input type="text" x-model="formFields.description"
+                               class="w-full bg-gray-900 border border-gray-700 rounded px-3 py-1.5 text-sm focus:outline-none focus:border-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-gray-400 mb-1">Nome do cliente</label>
+                        <input type="text" x-model="formFields.clientName"
+                               class="w-full bg-gray-900 border border-gray-700 rounded px-3 py-1.5 text-sm focus:outline-none focus:border-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-gray-400 mb-1">CPF/CNPJ</label>
+                        <input type="text" x-model="formFields.clientCpfCnpj"
+                               class="w-full bg-gray-900 border border-gray-700 rounded px-3 py-1.5 text-sm focus:outline-none focus:border-indigo-500">
+                    </div>
+                    <div x-show="formFields.provider === 'pagbank'">
+                        <label class="block text-xs text-gray-400 mb-1">Email</label>
+                        <input type="email" x-model="formFields.clientEmail"
+                               class="w-full bg-gray-900 border border-gray-700 rounded px-3 py-1.5 text-sm focus:outline-none focus:border-indigo-500">
+                    </div>
+                </div>
+
+                <!-- JSON View -->
+                <div x-show="viewMode === 'json'">
+                    <textarea x-model="requestBody" rows="12"
+                              @input="syncFormFromJson()"
+                              class="w-full bg-gray-900 border border-gray-700 rounded px-3 py-2 text-sm font-mono focus:outline-none focus:border-indigo-500 resize-none"></textarea>
+                </div>
+
+                <button @click="sendRequest()" :disabled="loading"
+                        class="mt-3 w-full bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-sm font-medium py-2 px-4 rounded transition-colors flex items-center justify-center gap-2">
+                    <template x-if="!loading">
+                        <span class="flex items-center gap-2"><i data-lucide="send" class="w-4 h-4"></i> Criar Cobrança PIX</span>
+                    </template>
+                    <template x-if="loading">
+                        <span class="flex items-center gap-2"><i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> Enviando...</span>
+                    </template>
+                </button>
+            </div>
+
+            <!-- Response -->
+            <div>
+                <h2 class="text-sm font-semibold text-gray-300 mb-3">Response</h2>
+
+                <template x-if="response">
+                    <div>
+                        <!-- Status -->
+                        <div class="flex items-center gap-2 mb-3">
+                            <span :class="response.success ? 'bg-green-900 text-green-300' : 'bg-red-900 text-red-300'"
+                                  class="text-xs px-2 py-0.5 rounded font-medium">
+                                <span x-text="response.success ? 'SUCCESS' : 'ERROR'"></span>
+                            </span>
+                            <span class="text-xs text-gray-500" x-text="'HTTP ' + httpStatus"></span>
+                        </div>
+
+                        <!-- QR Code -->
+                        <template x-if="response.success && response.data?.pixImageBase64">
+                            <div class="bg-white rounded p-4 mb-3 flex flex-col items-center">
+                                <img :src="'data:image/png;base64,' + response.data.pixImageBase64" 
+                                     alt="QR Code PIX" class="w-48 h-48">
+                                <p class="text-gray-600 text-xs mt-2 text-center break-all max-w-full px-2"
+                                   x-text="response.data.pixPayload?.substring(0, 60) + '...'"></p>
+                            </div>
+                        </template>
+
+                        <!-- Copy payload -->
+                        <template x-if="response.success && response.data?.pixPayload">
+                            <button @click="copyPayload()" 
+                                    class="w-full mb-3 bg-gray-800 hover:bg-gray-700 text-gray-300 text-xs py-2 px-3 rounded border border-gray-700 transition-colors flex items-center justify-center gap-1.5">
+                                <i data-lucide="clipboard-copy" class="w-3.5 h-3.5"></i>
+                                Copiar Copia e Cola
+                            </button>
+                        </template>
+
+                        <!-- JSON -->
+                        <pre class="bg-gray-900 border border-gray-700 rounded p-3 text-xs font-mono overflow-auto max-h-64 text-gray-300"
+                             x-text="JSON.stringify(response, null, 2)"></pre>
+                    </div>
+                </template>
+
+                <template x-if="!response">
+                    <div class="bg-gray-900 border border-gray-800 rounded p-8 text-center text-gray-500 text-sm">
+                        Envie uma request para ver a resposta aqui.
+                    </div>
+                </template>
+            </div>
+        </div>
+    </section>
+
+    <!-- Settings Tab -->
+    <section x-show="tab === 'settings'" x-cloak x-init="$watch('tab', val => { if (val === 'settings') loadProviders() })">
+        <div class="space-y-4">
+            <template x-for="provider in providers" :key="provider.envVar">
+                <div class="bg-gray-900 border border-gray-800 rounded p-4">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="text-sm font-semibold text-white" x-text="provider.name"></h3>
+                        <span class="text-xs px-2 py-0.5 rounded"
+                              :class="provider.masked ? 'bg-green-900 text-green-300' : 'bg-gray-800 text-gray-500'"
+                              x-text="provider.masked ? 'Configurado' : 'Não configurado'"></span>
+                    </div>
+                    <div class="flex gap-2">
+                        <input :type="provider.show ? 'text' : 'password'" 
+                               x-model="provider.token"
+                               :placeholder="provider.masked ? provider.masked : 'Token ' + provider.name"
+                               class="flex-1 bg-gray-800 border border-gray-700 rounded px-3 py-1.5 text-sm focus:outline-none focus:border-indigo-500">
+                        <button @click="provider.show = !provider.show; $nextTick(() => lucide.createIcons())"
+                                class="text-gray-400 hover:text-white text-sm px-2">
+                            <i x-show="!provider.show" data-lucide="eye" class="w-4 h-4"></i>
+                            <i x-show="provider.show" data-lucide="eye-off" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-2">
+                        Variável: <code class="text-gray-400" x-text="provider.envVar"></code>
+                    </p>
+                </div>
+            </template>
+
+            <button @click="saveProviders()" :disabled="saving"
+                    class="w-full bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-sm font-medium py-2 px-4 rounded transition-colors flex items-center justify-center gap-2">
+                <i data-lucide="save" class="w-4 h-4"></i>
+                <span x-text="saving ? 'Salvando...' : 'Salvar Tokens'"></span>
+            </button>
+
+            <template x-if="saveMessage">
+                <div class="rounded p-3 text-xs flex items-center gap-2"
+                     :class="saveSuccess ? 'bg-green-900/50 border border-green-800 text-green-300' : 'bg-red-900/50 border border-red-800 text-red-300'">
+                    <i :data-lucide="saveSuccess ? 'check-circle' : 'x-circle'" class="w-4 h-4"></i>
+                    <span x-text="saveMessage"></span>
+                </div>
+            </template>
+
+            <div class="bg-gray-900 border border-yellow-900/50 rounded p-4 mt-2 flex gap-2">
+                <i data-lucide="alert-triangle" class="w-4 h-4 text-yellow-500 shrink-0 mt-0.5"></i>
+                <p class="text-xs text-yellow-200/70">
+                    Os tokens são gravados no arquivo <code class="text-yellow-300">.env</code> na raiz do projeto. 
+                    Após salvar, reinicie a aplicação para que as mudanças tenham efeito.
+                </p>
+            </div>
+        </div>
+    </section>
+
+</div>
+
+<script>
+function app() {
+    return {
+        tab: 'playground',
+        viewMode: 'form',
+        loading: false,
+        saving: false,
+        saveMessage: '',
+        saveSuccess: false,
+        response: null,
+        httpStatus: null,
+        formFields: {
+            provider: 'asaas',
+            amount: 150.00,
+            description: 'Pedido #123',
+            clientName: 'João Silva',
+            clientCpfCnpj: '12345678909',
+            clientEmail: ''
+        },
+        requestBody: '',
+        providers: [
+            { name: 'Asaas', envVar: 'ASAAS_API_KEY', token: '', masked: '', show: false },
+            { name: 'PagBank', envVar: 'PAGBANK_API_KEY', token: '', masked: '', show: false },
+            { name: 'AbacatePay', envVar: 'ABACATEPAY_API_KEY', token: '', masked: '', show: false }
+        ],
+
+        init() {
+            this.syncJsonFromForm();
+            this.$nextTick(() => lucide.createIcons());
+        },
+
+        fillTemplate() {
+            const defaults = {
+                asaas: { amount: 150.00, description: 'Pedido #123', clientName: 'João Silva', clientCpfCnpj: '12345678909', clientEmail: '' },
+                pagbank: { amount: 150.00, description: 'Pedido #123', clientName: 'João Silva', clientCpfCnpj: '12345678909', clientEmail: 'joao@email.com' },
+                abacatepay: { amount: 150.00, description: 'Pedido #123', clientName: 'João Silva', clientCpfCnpj: '12345678909', clientEmail: '' }
+            };
+            const d = defaults[this.formFields.provider];
+            Object.assign(this.formFields, d);
+            this.syncJsonFromForm();
+        },
+
+        syncJsonFromForm() {
+            const obj = {
+                provider: this.formFields.provider,
+                amount: this.formFields.amount,
+                description: this.formFields.description,
+                clientName: this.formFields.clientName,
+                clientCpfCnpj: this.formFields.clientCpfCnpj
+            };
+            if (this.formFields.provider === 'pagbank') {
+                obj.clientEmail = this.formFields.clientEmail;
+            }
+            this.requestBody = JSON.stringify(obj, null, 2);
+        },
+
+        syncFormFromJson() {
+            try {
+                const obj = JSON.parse(this.requestBody);
+                if (obj.provider) this.formFields.provider = obj.provider;
+                if (obj.amount !== undefined) this.formFields.amount = obj.amount;
+                if (obj.description !== undefined) this.formFields.description = obj.description;
+                if (obj.clientName !== undefined) this.formFields.clientName = obj.clientName;
+                if (obj.clientCpfCnpj !== undefined) this.formFields.clientCpfCnpj = obj.clientCpfCnpj;
+                if (obj.clientEmail !== undefined) this.formFields.clientEmail = obj.clientEmail;
+            } catch (e) {
+                // JSON inválido, ignora
+            }
+        },
+
+        async sendRequest() {
+            if (this.viewMode === 'form') this.syncJsonFromForm();
+            this.loading = true;
+            this.response = null;
+
+            try {
+                const res = await fetch('/v1/payments/pix', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: this.requestBody
+                });
+
+                this.httpStatus = res.status;
+                this.response = await res.json();
+            } catch (e) {
+                this.httpStatus = 0;
+                this.response = { success: false, error: 'Falha na conexão: ' + e.message, data: null };
+            } finally {
+                this.loading = false;
+                this.$nextTick(() => lucide.createIcons());
+            }
+        },
+
+        copyPayload() {
+            if (this.response?.data?.pixPayload) {
+                navigator.clipboard.writeText(this.response.data.pixPayload);
+            }
+        },
+
+        async loadProviders() {
+            try {
+                const res = await fetch('/v1/admin/providers');
+                const json = await res.json();
+                if (json.success && json.data) {
+                    for (const item of json.data) {
+                        const provider = this.providers.find(p => p.envVar === item.key);
+                        if (provider) {
+                            provider.masked = item.value || '';
+                            provider.token = '';
+                        }
+                    }
+                }
+            } catch (e) {
+                console.error('Failed to load providers', e);
+            }
+            this.$nextTick(() => lucide.createIcons());
+        },
+
+        async saveProviders() {
+            this.saving = true;
+            this.saveMessage = '';
+
+            const updates = this.providers
+                .filter(p => p.token.trim() !== '')
+                .map(p => ({ key: p.envVar, value: p.token.trim() }));
+
+            if (updates.length === 0) {
+                this.saveMessage = 'Nenhum token alterado.';
+                this.saveSuccess = false;
+                this.saving = false;
+                this.$nextTick(() => lucide.createIcons());
+                return;
+            }
+
+            try {
+                const res = await fetch('/v1/admin/providers', {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(updates)
+                });
+                const json = await res.json();
+                if (json.success) {
+                    this.saveMessage = 'Tokens salvos no .env. Reinicie a aplicação para aplicar.';
+                    this.saveSuccess = true;
+                    this.providers.forEach(p => p.token = '');
+                    await this.loadProviders();
+                } else {
+                    this.saveMessage = json.error || 'Erro ao salvar.';
+                    this.saveSuccess = false;
+                }
+            } catch (e) {
+                this.saveMessage = 'Falha na conexão: ' + e.message;
+                this.saveSuccess = false;
+            } finally {
+                this.saving = false;
+                this.$nextTick(() => lucide.createIcons());
+            }
+        }
+    }
+}
+</script>
+
+</body>
+</html>

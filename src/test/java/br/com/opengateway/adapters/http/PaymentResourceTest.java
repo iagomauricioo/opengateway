@@ -76,8 +76,8 @@ class PaymentResourceTest {
             .body("data.amount", is(150.0F))
             .body("data.description", is("Pedido #123"))
             .body("data.externalId", is("pay_123"))
-            .body("data.qrCodeImage", is("base64_image_data"))
-            .body("data.qrCodeText", is("payload_copia_e_cola"));
+            .body("data.pixPayload", is("payload_copia_e_cola"))
+            .body("data.pixImageBase64", notNullValue());
     }
 
     @Test
@@ -137,8 +137,8 @@ class PaymentResourceTest {
             .body("data.amount", is(150.0F))
             .body("data.description", is("Pedido #123"))
             .body("data.externalId", is("bill_999"))
-            .body("data.qrCodeImage", is("base64_image_data_abacate"))
-            .body("data.qrCodeText", is("payload_copia_e_cola_abacate"));
+            .body("data.pixPayload", is("payload_copia_e_cola_abacate"))
+            .body("data.pixImageBase64", notNullValue());
     }
 
     @Test
@@ -183,8 +183,8 @@ class PaymentResourceTest {
             .body("data.amount", is(150.0F))
             .body("data.description", is("Pedido PagBank #123"))
             .body("data.externalId", is("ORDE_123"))
-            .body("data.qrCodeImage", is("https://sandbox.api.pagseguro.com/qr-codes/QRCO_123/png"))
-            .body("data.qrCodeText", is("payload_copia_e_cola_pagbank"));
+            .body("data.pixPayload", is("payload_copia_e_cola_pagbank"))
+            .body("data.pixImageBase64", notNullValue());
     }
 
     @Test

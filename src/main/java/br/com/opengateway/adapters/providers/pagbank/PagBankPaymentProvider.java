@@ -4,6 +4,7 @@ import br.com.opengateway.adapters.providers.pagbank.dto.*;
 import br.com.opengateway.core.domain.Payment;
 import br.com.opengateway.core.domain.PaymentStatus;
 import br.com.opengateway.core.domain.PixRequest;
+import br.com.opengateway.core.domain.vo.PixPayload;
 import br.com.opengateway.core.ports.PaymentProvider;
 import jakarta.enterprise.context.ApplicationScoped;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
@@ -70,23 +71,13 @@ public class PagBankPaymentProvider implements PaymentProvider {
 
         PagBankQrCodeResponse qrCode = orderResponse.qrCodes().get(0);
 
-        // Find the image URL (rel = PAY or rel = QRCODE.PNG and media = image/png)
-        String qrCodeImageUrl = qrCode.links().stream()
-                .filter(link -> "image/png".equalsIgnoreCase(link.media())
-                             || "QRCODE.PNG".equalsIgnoreCase(link.rel())
-                             || "PAY".equalsIgnoreCase(link.rel()))
-                .map(PagBankLink::href)
-                .findFirst()
-                .orElse("");
-
         return Payment.builder()
                 .provider(providerName)
                 .status(PaymentStatus.PENDING)
                 .amount(request.amount().getValue())
                 .description(request.description())
                 .externalId(orderResponse.id())
-                .qrCodeImage(qrCodeImageUrl)
-                .qrCodeText(qrCode.text())
+                .pixPayload(new PixPayload(qrCode.text()))
                 .createdAt(LocalDateTime.now())
                 .updatedAt(LocalDateTime.now())
                 .build();

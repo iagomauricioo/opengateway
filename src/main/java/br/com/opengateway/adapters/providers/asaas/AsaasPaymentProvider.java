@@ -3,6 +3,7 @@ package br.com.opengateway.adapters.providers.asaas;
 import br.com.opengateway.adapters.providers.asaas.dto.*;
 import br.com.opengateway.core.domain.Payment;
 import br.com.opengateway.core.domain.PixRequest;
+import br.com.opengateway.core.domain.vo.PixPayload;
 import br.com.opengateway.core.ports.PaymentProvider;
 import jakarta.enterprise.context.ApplicationScoped;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
@@ -51,8 +52,7 @@ public class AsaasPaymentProvider implements PaymentProvider {
             .amount(paymentResponse.value())
             .description(request.description())
             .externalId(paymentResponse.id())
-            .qrCodeImage(qrCodeResponse.encodedImage())
-            .qrCodeText(qrCodeResponse.payload())
+            .pixPayload(new PixPayload(qrCodeResponse.payload()))
             .createdAt(LocalDateTime.now())
             .updatedAt(LocalDateTime.now())
             .build();

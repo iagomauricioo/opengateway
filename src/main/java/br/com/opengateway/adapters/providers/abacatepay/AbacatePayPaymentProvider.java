@@ -3,6 +3,7 @@ package br.com.opengateway.adapters.providers.abacatepay;
 import br.com.opengateway.adapters.providers.abacatepay.dto.*;
 import br.com.opengateway.core.domain.Payment;
 import br.com.opengateway.core.domain.PixRequest;
+import br.com.opengateway.core.domain.vo.PixPayload;
 import br.com.opengateway.core.ports.PaymentProvider;
 import jakarta.enterprise.context.ApplicationScoped;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
@@ -60,8 +61,7 @@ public class AbacatePayPaymentProvider implements PaymentProvider {
                 .amount(data.getAmountAsDecimal())
                 .description(request.description())
                 .externalId(data.id())
-                .qrCodeImage(data.brCodeBase64())
-                .qrCodeText(data.brCode())
+                .pixPayload(new PixPayload(data.brCode()))
                 .createdAt(LocalDateTime.now())
                 .updatedAt(LocalDateTime.now())
                 .build();
