@@ -1,6 +1,5 @@
 package br.com.opengateway.core.domain.vo;
 
-import br.com.opengateway.core.exceptions.DomainValidationException;
 import java.math.BigDecimal;
 
 public class PaymentAmount {
@@ -8,7 +7,7 @@ public class PaymentAmount {
 
     public PaymentAmount(BigDecimal value) {
         if (!validate(value)) {
-            throw new DomainValidationException("Invalid payment amount");
+            throw new IllegalArgumentException("Invalid payment amount");
         }
         this.value = value;
     }

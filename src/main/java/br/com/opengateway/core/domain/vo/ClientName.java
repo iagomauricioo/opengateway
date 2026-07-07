@@ -1,13 +1,11 @@
 package br.com.opengateway.core.domain.vo;
 
-import br.com.opengateway.core.exceptions.DomainValidationException;
-
 public class ClientName {
     private final String value;
 
     public ClientName(String value) {
         if (!validate(value)) {
-            throw new DomainValidationException("Invalid name");
+            throw new IllegalArgumentException("Invalid name");
         }
         this.value = value;
     }
