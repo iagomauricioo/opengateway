@@ -2,7 +2,6 @@ package br.com.opengateway.adapters.providers.asaas;
 
 import br.com.opengateway.adapters.providers.asaas.dto.*;
 import br.com.opengateway.core.domain.Payment;
-import br.com.opengateway.core.domain.PaymentStatus;
 import br.com.opengateway.core.domain.PixRequest;
 import br.com.opengateway.core.ports.PaymentProvider;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -32,22 +31,25 @@ public class AsaasPaymentProvider implements PaymentProvider {
 
     @Override
     public Payment createPix(PixRequest request) {
+        // 1. Get or create customer in Asaas
         String customerId = getOrCreateCustomer(request.clientName().getValue(), request.clientCpfCnpj().getValue());
 
+        // 2. Create payment in Asaas
         AsaasPaymentRequest paymentRequest = AsaasPaymentRequest.builder()
             .customer(customerId)
             .value(request.amount().getValue())
             .dueDate(LocalDate.now().toString())
             .description(request.description())
             .build();
-
         AsaasPaymentResponse paymentResponse = client.createPayment(apiToken, paymentRequest);
 
+        // 3. Retrieve PIX QR Code details
         AsaasPixQrCodeResponse qrCodeResponse = client.getPixQrCode(apiToken, paymentResponse.id());
 
+        // 4. Map to canonical domain object
         Payment payment = Payment.builder()
             .provider("asaas")
-            .status(mapStatus(paymentResponse.status()))
+            .status(paymentResponse.status().toCanonical())
             .amount(paymentResponse.value())
             .description(request.description())
             .externalId(paymentResponse.id())
@@ -67,7 +69,7 @@ public class AsaasPaymentProvider implements PaymentProvider {
         Payment payment = Payment.builder()
             .provider("asaas")
             .externalId(response.id())
-            .status(mapStatus(response.status()))
+            .status(response.status().toCanonical())
             .amount(response.value())
             .updatedAt(LocalDateTime.now())
             .build();
@@ -86,17 +88,5 @@ public class AsaasPaymentProvider implements PaymentProvider {
         AsaasCustomerRequest newCustomerRequest = new AsaasCustomerRequest(name, cpfCnpj);
         AsaasCustomerResponse response = client.createCustomer(apiToken, newCustomerRequest);
         return response.id();
-    }
-
-    private PaymentStatus mapStatus(String asaasStatus) {
-        if (asaasStatus == null) {
-            return PaymentStatus.PENDING;
-        }
-        return switch (asaasStatus.toUpperCase()) {
-            case "RECEIVED", "CONFIRMED" -> PaymentStatus.PAID;
-            case "REFUNDED", "PARTIALLY_REFUNDED" -> PaymentStatus.REFUNDED;
-            case "OVERDUE", "DELETED" -> PaymentStatus.CANCELLED;
-            default -> PaymentStatus.PENDING;
-        };
     }
 }

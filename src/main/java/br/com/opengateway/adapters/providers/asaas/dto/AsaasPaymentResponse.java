@@ -5,5 +5,5 @@ import java.math.BigDecimal;
 public record AsaasPaymentResponse(
     String id,
     BigDecimal value,
-    String status
+    AsaasPaymentStatus status
 ) {}

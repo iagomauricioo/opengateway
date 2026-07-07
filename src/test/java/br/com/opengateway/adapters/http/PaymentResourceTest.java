@@ -33,7 +33,7 @@ class PaymentResourceTest {
 
         // Mock Asaas Payment Creation
         when(asaasClient.createPayment(any(), any(AsaasPaymentRequest.class)))
-                .thenReturn(new AsaasPaymentResponse("pay_123", BigDecimal.valueOf(150.00), "PENDING"));
+                .thenReturn(new AsaasPaymentResponse("pay_123", BigDecimal.valueOf(150.00), AsaasPaymentStatus.PENDING));
 
         // Mock Asaas QR Code retrieval
         when(asaasClient.getPixQrCode(any(), eq("pay_123")))
