@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test;
 import br.com.opengateway.core.domain.vo.ClientName;
 import br.com.opengateway.core.domain.vo.CpfCnpj;
 import br.com.opengateway.core.domain.vo.PaymentAmount;
+import br.com.opengateway.core.domain.vo.ClientEmail;
 import java.math.BigDecimal;
 import java.util.stream.Stream;
 
@@ -44,7 +45,8 @@ class CreatePixUseCaseTest {
             new PaymentAmount(BigDecimal.valueOf(100.00)),
             "Test Pix",
             new ClientName("Client Name"),
-            new CpfCnpj("12345678909")
+            new CpfCnpj("12345678909"),
+            new ClientEmail(null)
         );
 
         Payment mockPayment = new Payment();
@@ -75,7 +77,8 @@ class CreatePixUseCaseTest {
             new PaymentAmount(BigDecimal.valueOf(100.00)),
             "Test Pix",
             new ClientName("Client Name"),
-            new CpfCnpj("12345678909")
+            new CpfCnpj("12345678909"),
+            new ClientEmail(null)
         );
 
         assertThrows(IllegalArgumentException.class, () -> {

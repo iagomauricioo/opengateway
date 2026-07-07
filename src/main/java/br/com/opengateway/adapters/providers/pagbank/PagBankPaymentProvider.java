@@ -40,12 +40,18 @@ public class PagBankPaymentProvider implements PaymentProvider {
                 .multiply(BigDecimal.valueOf(100))
                 .longValue();
 
-        String cleanName = request.clientName().getValue().toLowerCase().replaceAll("[^a-z0-9]", "");
-        String dummyEmail = cleanName.isEmpty() ? "cliente@opengateway.com.br" : cleanName + "@opengateway.com.br";
+        String email = (request.clientEmail() != null && request.clientEmail().getValue() != null)
+                ? request.clientEmail().getValue()
+                : null;
+
+        if (email == null) {
+            String cleanName = request.clientName().getValue().toLowerCase().replaceAll("[^a-z0-9]", "");
+            email = cleanName.isEmpty() ? "cliente@opengateway.com.br" : cleanName + "@opengateway.com.br";
+        }
 
         PagBankCustomer customer = new PagBankCustomer(
                 request.clientName().getValue(),
-                dummyEmail,
+                email,
                 request.clientCpfCnpj().getValue()
         );
 
@@ -68,9 +74,11 @@ public class PagBankPaymentProvider implements PaymentProvider {
 
         PagBankQrCodeResponse qrCode = orderResponse.qrCodes().get(0);
 
-        // Find the image URL (rel = PAY and media = image/png)
+        // Find the image URL (rel = PAY or rel = QRCODE.PNG and media = image/png)
         String qrCodeImageUrl = qrCode.links().stream()
-                .filter(link -> "PAY".equalsIgnoreCase(link.rel()) && "image/png".equalsIgnoreCase(link.media()))
+                .filter(link -> "image/png".equalsIgnoreCase(link.media())
+                             || "QRCODE.PNG".equalsIgnoreCase(link.rel())
+                             || "PAY".equalsIgnoreCase(link.rel()))
                 .map(PagBankLink::href)
                 .findFirst()
                 .orElse("");
