@@ -14,7 +14,11 @@ quarkus:
   rest-client:
     asaas-api:
       url: https://api-sandbox.asaas.com
+    abacatepay-api:
+      url: https://api.abacatepay.com
 
 providers:
   asaas:
     token: ${ASAAS_API_KEY:mock_token}
+  abacatepay:
+    token: ${ABACATEPAY_API_KEY:mock_token}
