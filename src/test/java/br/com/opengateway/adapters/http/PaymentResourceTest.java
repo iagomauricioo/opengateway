@@ -2,6 +2,8 @@ package br.com.opengateway.adapters.http;
 
 import br.com.opengateway.adapters.providers.asaas.AsaasClient;
 import br.com.opengateway.adapters.providers.asaas.dto.*;
+import br.com.opengateway.adapters.providers.abacatepay.AbacatePayClient;
+import br.com.opengateway.adapters.providers.abacatepay.dto.*;
 import io.quarkus.test.InjectMock;
 import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.http.ContentType;
@@ -21,6 +23,10 @@ class PaymentResourceTest {
     @InjectMock
     @org.eclipse.microprofile.rest.client.inject.RestClient
     AsaasClient asaasClient;
+
+    @InjectMock
+    @org.eclipse.microprofile.rest.client.inject.RestClient
+    AbacatePayClient abacatePayClient;
 
     @Test
     void shouldCreatePixSuccessfully() {
@@ -87,5 +93,44 @@ class PaymentResourceTest {
             .body("success", is(false))
             .body("error", is("Provider nao suportado: invalid"))
             .body("data", nullValue());
+    }
+
+    @Test
+    void shouldCreatePixSuccessfullyWithAbacatePay() {
+        AbacatePayPixData data = new AbacatePayPixData(
+            "bill_999",
+            15000,
+            AbacatePayPixStatus.PENDING,
+            "payload_copia_e_cola_abacate",
+            "base64_image_data_abacate"
+        );
+        AbacatePayPixResponse apiResponse = new AbacatePayPixResponse(data, true, null);
+        when(abacatePayClient.createPix(any(), any())).thenReturn(apiResponse);
+
+        given()
+            .contentType(ContentType.JSON)
+            .body("""
+                {
+                  "provider": "abacatepay",
+                  "amount": 150.00,
+                  "description": "Pedido #123",
+                  "clientName": "Client Name",
+                  "clientCpfCnpj": "12345678909"
+                }
+                """)
+        .when()
+            .post("/v1/payments/pix")
+        .then()
+            .statusCode(201)
+            .body("success", is(true))
+            .body("error", nullValue())
+            .body("data.id", notNullValue())
+            .body("data.provider", is("abacatepay"))
+            .body("data.status", is("PENDING"))
+            .body("data.amount", is(150))
+            .body("data.description", is("Pedido #123"))
+            .body("data.externalId", is("bill_999"))
+            .body("data.qrCodeImage", is("base64_image_data_abacate"))
+            .body("data.qrCodeText", is("payload_copia_e_cola_abacate"));
     }
 }
