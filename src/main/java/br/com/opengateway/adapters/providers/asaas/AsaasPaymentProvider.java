@@ -15,6 +15,7 @@ public class AsaasPaymentProvider implements PaymentProvider {
 
     private final AsaasClient client;
     private final String apiToken;
+    private static final String providerName = "asaas";
 
     public AsaasPaymentProvider(
         @RestClient AsaasClient client,
@@ -26,29 +27,26 @@ public class AsaasPaymentProvider implements PaymentProvider {
 
     @Override
     public String getProviderName() {
-        return "asaas";
+        return providerName;
     }
 
     @Override
     public Payment createPix(PixRequest request) {
-        // 1. Get or create customer in Asaas
         String customerId = getOrCreateCustomer(request.clientName().getValue(), request.clientCpfCnpj().getValue());
 
-        // 2. Create payment in Asaas
         AsaasPaymentRequest paymentRequest = AsaasPaymentRequest.builder()
             .customer(customerId)
             .value(request.amount().getValue())
             .dueDate(LocalDate.now().toString())
             .description(request.description())
             .build();
+
         AsaasPaymentResponse paymentResponse = client.createPayment(apiToken, paymentRequest);
 
-        // 3. Retrieve PIX QR Code details
         AsaasPixQrCodeResponse qrCodeResponse = client.getPixQrCode(apiToken, paymentResponse.id());
 
-        // 4. Map to canonical domain object
-        Payment payment = Payment.builder()
-            .provider("asaas")
+        return Payment.builder()
+            .provider(providerName)
             .status(paymentResponse.status().toCanonical())
             .amount(paymentResponse.value())
             .description(request.description())
@@ -58,30 +56,26 @@ public class AsaasPaymentProvider implements PaymentProvider {
             .createdAt(LocalDateTime.now())
             .updatedAt(LocalDateTime.now())
             .build();
-
-        return payment;
     }
 
     @Override
     public Payment getPayment(String externalId) {
         AsaasPaymentResponse response = client.getPayment(apiToken, externalId);
         
-        Payment payment = Payment.builder()
-            .provider("asaas")
+        return Payment.builder()
+            .provider(providerName)
             .externalId(response.id())
             .status(response.status().toCanonical())
             .amount(response.value())
             .updatedAt(LocalDateTime.now())
             .build();
-        
-        return payment;
     }
 
     private String getOrCreateCustomer(String name, String cpfCnpj) {
-        // Look up by CPF/CNPJ
         AsaasCustomerListResponse list = client.getCustomers(apiToken, cpfCnpj);
+
         if (list.data() != null && !list.data().isEmpty()) {
-            return list.data().get(0).id();
+            return list.data().getFirst().id();
         }
 
         // If not found, create new customer

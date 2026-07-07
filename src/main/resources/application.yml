@@ -11,10 +11,9 @@ quarkus:
     mapping:
       format:
         global: ignore
-
-asaas-api:
-  mp-rest:
-    url: https://api-sandbox.asaas.com
+  rest-client:
+    asaas-api:
+      url: https://api-sandbox.asaas.com
 
 providers:
   asaas:
