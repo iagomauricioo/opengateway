@@ -27,8 +27,8 @@ Este documento serve como diretriz ("steering") para orientar o desenvolvimento 
 
 ### D. Tratamento de Erros via Exception Mapper Centralizado
 * Controllers/Resources HTTP não devem conter blocos de `try-catch` para erros comuns de negócio e validação.
-* Validações devem propagar exceções como `DomainValidationException` ou `IllegalArgumentException`.
-* Todas as exceções do domínio devem ser mapeadas de forma centralizada em `GlobalExceptionHandler` utilizando a anotação `@ServerExceptionMapper` do Quarkus REST.
+* Validações e fluxos excepcionais devem propagar exceções específicas como `DomainValidationException`, `IllegalArgumentException`, `PaymentNotFoundException` (404) ou `ProviderIntegrationException` (502).
+* Todas as exceções do domínio e adapters devem ser mapeadas de forma centralizada em `GlobalExceptionHandler` utilizando a anotação `@ServerExceptionMapper` do Quarkus REST.
 
 ### E. Conversão DTO -> Domain (toDomain)
 * DTOs HTTP de entrada devem conter métodos de mapeamento (como `toDomain()`) que instanciam os Value Objects e constroem os records do Core, limpando a lógica do Controller.
