@@ -4,6 +4,8 @@ import br.com.opengateway.adapters.providers.asaas.AsaasClient;
 import br.com.opengateway.adapters.providers.asaas.dto.*;
 import br.com.opengateway.adapters.providers.abacatepay.AbacatePayClient;
 import br.com.opengateway.adapters.providers.abacatepay.dto.*;
+import br.com.opengateway.adapters.providers.pagbank.PagBankClient;
+import br.com.opengateway.adapters.providers.pagbank.dto.*;
 import io.quarkus.test.InjectMock;
 import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.http.ContentType;
@@ -28,6 +30,10 @@ class PaymentResourceTest {
     @InjectMock
     @RestClient
     AbacatePayClient abacatePayClient;
+
+    @InjectMock
+    @RestClient
+    PagBankClient pagBankClient;
 
     @Test
     void shouldCreatePixSuccessfully() {
@@ -128,10 +134,55 @@ class PaymentResourceTest {
             .body("data.id", notNullValue())
             .body("data.provider", is("abacatepay"))
             .body("data.status", is("PENDING"))
-            .body("data.amount", is(150))
+            .body("data.amount", is(150.0F))
             .body("data.description", is("Pedido #123"))
             .body("data.externalId", is("bill_999"))
             .body("data.qrCodeImage", is("base64_image_data_abacate"))
             .body("data.qrCodeText", is("payload_copia_e_cola_abacate"));
+    }
+
+    @Test
+    void shouldCreatePixPagBankSuccessfully() {
+        PagBankLink linkPay = new PagBankLink("PAY", "https://sandbox.api.pagseguro.com/qr-codes/QRCO_123/png", "image/png");
+        PagBankQrCodeResponse qrCode = new PagBankQrCodeResponse(
+            "QRCO_123",
+            new PagBankAmount(15000),
+            "2026-07-08T10:00:00.000-03:00",
+            "payload_copia_e_cola_pagbank",
+            java.util.List.of(linkPay)
+        );
+        PagBankOrderResponse apiResponse = new PagBankOrderResponse(
+            "ORDE_123",
+            "ref_123",
+            java.util.List.of(qrCode)
+        );
+
+        when(pagBankClient.createOrder(any(), any())).thenReturn(apiResponse);
+
+        given()
+            .contentType(ContentType.JSON)
+            .body("""
+                {
+                  "provider": "pagbank",
+                  "amount": 150.00,
+                  "description": "Pedido PagBank #123",
+                  "clientName": "Client Name",
+                  "clientCpfCnpj": "12345678909"
+                }
+                """)
+        .when()
+            .post("/v1/payments/pix")
+        .then()
+            .statusCode(201)
+            .body("success", is(true))
+            .body("error", nullValue())
+            .body("data.id", notNullValue())
+            .body("data.provider", is("pagbank"))
+            .body("data.status", is("PENDING"))
+            .body("data.amount", is(150.0F))
+            .body("data.description", is("Pedido PagBank #123"))
+            .body("data.externalId", is("ORDE_123"))
+            .body("data.qrCodeImage", is("https://sandbox.api.pagseguro.com/qr-codes/QRCO_123/png"))
+            .body("data.qrCodeText", is("payload_copia_e_cola_pagbank"));
     }
 }

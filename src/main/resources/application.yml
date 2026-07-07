@@ -19,9 +19,16 @@ quarkus:
       logging:
         scope: all
         body-limit: 10240
+    pagbank-api:
+      url: https://sandbox.api.pagseguro.com
+      logging:
+        scope: all
+        body-limit: 10240
 
 providers:
   asaas:
     token: ${ASAAS_API_KEY:mock_token}
   abacatepay:
     token: ${ABACATEPAY_API_KEY:mock_token}
+  pagbank:
+    token: ${PAGBANK_API_KEY:mock_token}

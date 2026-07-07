@@ -10,6 +10,6 @@ public record AbacatePayPixData(
     String brCodeBase64
 ) {
     public BigDecimal getAmountAsDecimal() {
-        return BigDecimal.valueOf(amount).divide(BigDecimal.valueOf(100));
+        return BigDecimal.valueOf(amount).divide(BigDecimal.valueOf(100), 2, java.math.RoundingMode.HALF_UP);
     }
 }
