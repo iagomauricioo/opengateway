@@ -7,6 +7,7 @@ import br.com.opengateway.adapters.providers.abacatepay.dto.*;
 import io.quarkus.test.InjectMock;
 import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.http.ContentType;
+import org.eclipse.microprofile.rest.client.inject.RestClient;
 import org.junit.jupiter.api.Test;
 import java.math.BigDecimal;
 import java.util.Collections;
@@ -21,11 +22,11 @@ import static org.mockito.Mockito.when;
 class PaymentResourceTest {
 
     @InjectMock
-    @org.eclipse.microprofile.rest.client.inject.RestClient
+    @RestClient
     AsaasClient asaasClient;
 
     @InjectMock
-    @org.eclipse.microprofile.rest.client.inject.RestClient
+    @RestClient
     AbacatePayClient abacatePayClient;
 
     @Test

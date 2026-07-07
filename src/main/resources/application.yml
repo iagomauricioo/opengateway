@@ -16,6 +16,9 @@ quarkus:
       url: https://api-sandbox.asaas.com
     abacatepay-api:
       url: https://api.abacatepay.com
+      logging:
+        scope: all
+        body-limit: 10240
 
 providers:
   asaas:
